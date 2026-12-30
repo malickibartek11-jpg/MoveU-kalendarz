@@ -363,6 +363,50 @@ i.g-wplyw{background:#7B8CA6;}
 }
 .blad-linia{background:var(--red-bg);border:1px solid var(--red-line);color:var(--red);
   border-radius:9px;padding:9px 12px;margin-bottom:10px;font-size:13.5px;font-weight:500;}
+
+/* ===== STUDIO ===== */
+.rst-wskaz{font-size:13.5px;color:var(--muted);line-height:1.45;margin:0 0 14px;}
+.kod-box{display:flex;align-items:center;gap:10px;background:var(--surface-2);border:1px solid var(--line);
+  border-radius:11px;padding:11px 13px;}
+.kod-box span{flex:1;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:21px;
+  font-weight:600;letter-spacing:.14em;}
+.tr-kropka{width:11px;height:11px;border-radius:50%;flex:none;display:block;}
+.tr-ty{font-size:11px;font-weight:600;color:var(--muted);}
+.filtr-studio{display:flex;gap:7px;flex-wrap:wrap;padding:12px 2px 4px;}
+.chip{font:inherit;font-size:13px;background:var(--surface);border:1px solid var(--line);color:var(--muted);
+  padding:7px 13px;border-radius:99px;cursor:pointer;display:flex;align-items:center;gap:7px;}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600;}
+.chip i{width:9px;height:9px;border-radius:50%;display:block;flex:none;}
+.sg-naglowek{text-align:center;font-weight:600;font-size:15px;padding:4px 0 10px;}
+.sg-plansza{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;}
+.sg-os{position:relative;padding:4px 0;}
+.sg-linia{position:relative;border-top:1px solid var(--line);}
+.sg-linia:first-child{border-top:none;}
+.sg-linia span{position:absolute;left:9px;top:-8px;font-size:10.5px;color:var(--muted);
+  background:var(--surface);padding:0 3px;font-variant-numeric:tabular-nums;}
+.sg-pole{position:absolute;left:54px;right:9px;top:4px;bottom:4px;}
+.sg-pusto{position:absolute;top:60px;left:0;right:0;text-align:center;color:var(--muted);font-size:13.5px;}
+.sg-blok{position:absolute;border-radius:8px;border-left:3px solid;padding:5px 8px;font-size:12.5px;
+  overflow:hidden;line-height:1.25;}
+.sg-blok .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sg-blok .t{font-size:11px;opacity:.8;font-variant-numeric:tabular-nums;}
+.sg-tyd-owij{background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  overflow-x:auto;padding:4px 0;}
+.sg-tyd{display:grid;grid-template-columns:34px repeat(7,minmax(42px,1fr));min-width:360px;}
+.sg-tyd-nag{font-size:10px;text-transform:uppercase;color:var(--muted);text-align:center;
+  padding:6px 0 4px;border-bottom:1px solid var(--line);}
+.sg-tyd-nag b{display:block;font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums;}
+.sg-tyd-nag.dzis b{color:var(--red);}
+.sg-tyd-godz{font-size:9.5px;color:var(--muted);text-align:right;padding-right:4px;
+  font-variant-numeric:tabular-nums;border-top:1px solid var(--line);}
+.sg-tyd-kol{position:relative;border-left:1px solid var(--line);}
+.sg-tyd-siatka{position:absolute;inset:0;}
+.sg-tyd-siatka i{display:block;border-top:1px solid var(--line);}
+.sg-tyd-blok{position:absolute;border-radius:4px;border-left:2.5px solid;}
+@media(max-width:520px){
+  .seg-sekcje button{padding:6px 7px;font-size:11px;}
+  .filtr-studio .chip{font-size:12px;padding:6px 10px;}
+}
 .ask-chk{display:flex;align-items:center;gap:11px;padding:11px 13px;margin-bottom:8px;
   background:var(--surface-2);border:1px solid var(--line);border-radius:10px;
   font-size:14.5px;cursor:pointer;}
@@ -582,7 +626,49 @@ i.g-wplyw{background:#7B8CA6;}
            onkeydown="if(event.key==='Enter')zaloguj()">
     <button class="btn" id="lg-btn" onclick="zaloguj()">Zaloguj</button>
     <div class="lg-err" id="lg-err"></div>
-    <button class="lg-link" onclick="resetHasla()">Nie pamiętam hasła</button>
+    <button class="lg-link" onclick="resetKrok('mail')">Nie pamiętam hasła</button>
+  </div>
+
+  <!-- krok 1: podaj e-mail -->
+  <div class="lg-card" id="rst-mail" style="display:none;">
+    <h2>Nowe hasło</h2>
+    <p class="lg-sub">Wyślę Ci maila z linkiem do ustawienia nowego hasła.</p>
+    <input type="email" id="rst-adres" placeholder="E-mail" autocomplete="username"
+           onkeydown="if(event.key==='Enter')wyslijKod()">
+    <button class="btn" id="rst-btn1" onclick="wyslijKod()">Wyślij maila</button>
+    <div class="lg-err" id="rst-err1"></div>
+    <button class="lg-link" onclick="resetKrok('login')">Wróć do logowania</button>
+  </div>
+
+  <!-- krok 2: sprawdz poczte (link), a kod jako zapas -->
+  <div class="lg-card" id="rst-kod" style="display:none;">
+    <h2>Sprawdź pocztę</h2>
+    <p class="lg-sub" id="rst-dokad"></p>
+    <p class="rst-wskaz">Kliknij <b>Reset password</b> w mailu — apka otworzy się
+       i poprosi o nowe hasło.</p>
+    <button class="lg-link" onclick="wyslijKod(true)">Wyślij maila jeszcze raz</button>
+    <button class="lg-link" onclick="pokazKod()" id="rst-pokaz">Mam w mailu kod zamiast linku</button>
+    <div id="rst-kod-pola" style="display:none;">
+      <input type="text" id="rst-token" placeholder="Kod z maila" inputmode="numeric"
+             autocomplete="one-time-code" maxlength="10">
+      <input type="password" id="rst-nowe" placeholder="Nowe hasło (min. 6 znaków)"
+             autocomplete="new-password"
+             onkeydown="if(event.key==='Enter')ustawNoweHaslo()">
+      <button class="btn" id="rst-btn2" onclick="ustawNoweHaslo()">Ustaw nowe hasło</button>
+    </div>
+    <div class="lg-err" id="rst-err2"></div>
+    <button class="lg-link" onclick="resetKrok('login')">Wróć do logowania</button>
+  </div>
+
+  <!-- krok 3: po kliknieciu linku z maila -->
+  <div class="lg-card" id="rst-link" style="display:none;">
+    <h2>Ustaw nowe hasło</h2>
+    <p class="lg-sub">Wszedłeś z linku w mailu. Wpisz nowe hasło.</p>
+    <input type="password" id="rst-nowe2" placeholder="Nowe hasło (min. 6 znaków)"
+           autocomplete="new-password"
+           onkeydown="if(event.key==='Enter')noweHasloZLinku()">
+    <button class="btn" id="rst-btn3" onclick="noweHasloZLinku()">Zapisz hasło</button>
+    <div class="lg-err" id="rst-err3"></div>
   </div>
 </div>
 
@@ -598,6 +684,7 @@ i.g-wplyw{background:#7B8CA6;}
       <button id="s-plat" onclick="setSekcja('plat')">Płatności</button>
       <button id="s-kli"  onclick="setSekcja('kli')">Klienci</button>
       <button id="s-stat" onclick="setSekcja('stat')">Statystyki</button>
+      <button id="s-studio" onclick="setSekcja('studio')">Studio</button>
     </div>
   </div>
 
@@ -662,6 +749,19 @@ i.g-wplyw{background:#7B8CA6;}
   </div>
 
   <!-- ========== KLIENCI ========== -->
+  <!-- ========== STUDIO ========== -->
+  <div id="page-studio" style="display:none;">
+    <div class="bar">
+      <div class="seg">
+        <button id="st-grafik" onclick="setStudioEkran('grafik')">Grafik</button>
+        <button id="st-trenerzy" onclick="setStudioEkran('trenerzy')">Trenerzy</button>
+      </div>
+      <div class="spacer"></div>
+    </div>
+    <div id="studio-grafik"></div>
+    <div id="studio-trenerzy" style="display:none;"></div>
+  </div>
+
   <div id="page-stat" style="display:none;">
     <div class="bar">
       <div class="seg" id="zakres-seg">
@@ -890,6 +990,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 const SB_URL = 'https://rqpjobzclodzmtddttat.supabase.co';
 const SB_KEY = 'sb_publishable_LLZNc3CC2Q71cyAoo1V6lg_LsG3co0A';
 
+/* Adres zapamiętujemy ZANIM powstanie klient — biblioteka potrafi go wyczyścić,
+   a po nim poznajemy wejście z linku „ustaw nowe hasło". */
+const HASH_NA_STARCIE = (function(){ try{ return location.hash||''; }catch(e){ return ''; } })();
+const WEJSCIE_Z_LINKU = HASH_NA_STARCIE.includes('type=recovery') ||
+                        HASH_NA_STARCIE.includes('access_token');
+
 const sb = window.supabase.createClient(SB_URL, SB_KEY, {
   auth:{ persistSession:true, autoRefreshToken:true, storageKey:'moveu-auth' }
 });
@@ -1041,12 +1147,89 @@ async function wyloguj(){
   await sb.auth.signOut();
   location.reload();
 }
-async function resetHasla(){
-  const mail=document.getElementById('lg-mail').value.trim();
-  const err=document.getElementById('lg-err');
-  if(!mail){ err.textContent='Najpierw wpisz swój e-mail, potem kliknij jeszcze raz.'; return; }
-  const {error}=await sb.auth.resetPasswordForEmail(mail);
-  err.textContent = error ? error.message : 'Wysłałem link do ustawienia nowego hasła na '+mail;
+/* ============================================================
+   ZAPOMNIANE HASŁO
+   Supabase wysyła mail, w którym są DWIE drogi: kod i link.
+   Obsługujemy obie — zadziała ta, którą akurat wybierzesz.
+   ============================================================ */
+let rstMail='';
+
+function resetKrok(k){
+  ['login','rst-mail','rst-kod','rst-link'].forEach(x=>{
+    const el=document.getElementById(x==='login'?'login':x);
+    if(x==='login') return;
+    if(el) el.style.display='none';
+  });
+  const karty={'mail':'rst-mail','kod':'rst-kod','link':'rst-link'};
+  document.querySelector('#login .lg-card').style.display = (k==='login') ? 'block':'none';
+  if(karty[k]) document.getElementById(karty[k]).style.display='block';
+  if(k==='mail'){
+    const m=document.getElementById('lg-mail').value.trim();
+    if(m) document.getElementById('rst-adres').value=m;
+    setTimeout(()=>document.getElementById('rst-adres').focus(),50);
+  }
+  if(k==='kod') setTimeout(()=>document.getElementById('rst-token').focus(),50);
+}
+
+async function wyslijKod(ponownie){
+  const pole=document.getElementById('rst-adres');
+  const mail=(ponownie ? rstMail : pole.value.trim());
+  const err=document.getElementById(ponownie?'rst-err2':'rst-err1');
+  const btn=document.getElementById(ponownie?'rst-btn2':'rst-btn1');
+  if(!mail || !mail.includes('@')){ err.textContent='Wpisz swój adres e-mail.'; return; }
+  err.textContent=''; btn.disabled=true;
+  const stary=btn.textContent; btn.textContent='Wysyłam…';
+  const {error} = await sb.auth.resetPasswordForEmail(mail, {redirectTo: location.href.split('#')[0]});
+  btn.disabled=false; btn.textContent=stary;
+  if(error){ err.textContent='Nie udało się wysłać: '+error.message; return; }
+  rstMail=mail;
+  document.getElementById('rst-dokad').textContent='Wysłałem na '+mail+'. Zajrzyj też do spamu.';
+  if(!ponownie) resetKrok('kod'); else err.textContent='Wysłane jeszcze raz.';
+}
+
+function pokazKod(){
+  document.getElementById('rst-kod-pola').style.display='block';
+  document.getElementById('rst-pokaz').style.display='none';
+  document.getElementById('rst-token').focus();
+}
+
+async function ustawNoweHaslo(){
+  const kod=document.getElementById('rst-token').value.replace(/\s/g,'');
+  const haslo=document.getElementById('rst-nowe').value;
+  const err=document.getElementById('rst-err2');
+  const btn=document.getElementById('rst-btn2');
+  if(kod.length<6){ err.textContent='Przepisz kod z maila.'; return; }
+  if(haslo.length<6){ err.textContent='Hasło musi mieć co najmniej 6 znaków.'; return; }
+  err.textContent=''; btn.disabled=true; btn.textContent='Sprawdzam…';
+  const {error:e1} = await sb.auth.verifyOtp({email:rstMail, token:kod, type:'recovery'});
+  if(e1){
+    btn.disabled=false; btn.textContent='Ustaw nowe hasło';
+    err.textContent='Kod nie pasuje albo już wygasł. Wyślij nowy.';
+    return;
+  }
+  const {error:e2} = await sb.auth.updateUser({password:haslo});
+  btn.disabled=false; btn.textContent='Ustaw nowe hasło';
+  if(e2){ err.textContent='Nie udało się zapisać hasła: '+e2.message; return; }
+  toast('Hasło zmienione');
+  resetKrok('login');
+  document.getElementById('lg-mail').value=rstMail;
+  document.getElementById('lg-pass').value='';
+  document.getElementById('lg-err').textContent='Hasło zmienione. Zaloguj się nowym.';
+}
+
+async function noweHasloZLinku(){
+  const haslo=document.getElementById('rst-nowe2').value;
+  const err=document.getElementById('rst-err3');
+  const btn=document.getElementById('rst-btn3');
+  if(haslo.length<6){ err.textContent='Hasło musi mieć co najmniej 6 znaków.'; return; }
+  err.textContent=''; btn.disabled=true; btn.textContent='Zapisuję…';
+  const {error} = await sb.auth.updateUser({password:haslo});
+  btn.disabled=false; btn.textContent='Zapisz hasło';
+  if(error){ err.textContent='Nie udało się: '+error.message; return; }
+  try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+  toast('Hasło zmienione');
+  document.getElementById('login').style.display='none';
+  await wejdzDoApki();
 }
 
 async function wejdzDoApki(){
@@ -1988,6 +2171,309 @@ function renderStat(){
 }
 function rozwinStat(cid){ statRozwiniety = (statRozwiniety===cid?null:cid); renderStat(); }
 
+
+/* ============================================================
+   STUDIO — wspólny grafik z innymi trenerami.
+   Zasada: stąd NIE widać cudzych nazwisk, telefonów ani kwot.
+   Baza oddaje tylko gołe bloki: dzień, godzina, czyje, gdzie.
+   ============================================================ */
+const KOLORY_TRENEROW = {
+  fiolet:   {bg:'#EFEAF7', ob:'#6B4FA8', tx:'#4A356F'},
+  roz:      {bg:'#FBEDF2', ob:'#D4799B', tx:'#8E4165'},
+  zielony:  {bg:'#E8F3ED', ob:'#2E7D5B', tx:'#1F5A41'},
+  pomarancz:{bg:'#FBEFE2', ob:'#C47A2B', tx:'#8A5415'}
+};
+const GABINET = {bg:'#E8F0F7', ob:'#2F6FA8', tx:'#1E4D75'};
+
+let studioSklad=null, studioBloki=[], studioEkran='grafik',
+    studioKto='wszyscy', studioWidok='dzien', studioLadowanie=false;
+
+function mamStudio(){ return !!(studioSklad && studioSklad.length); }
+function jestemWlascicielemStudia(){ return !!(studioSklad && studioSklad[0] && studioSklad[0].jestem_wlascicielem); }
+function mojWpis(){ return (studioSklad||[]).find(x=>x.ja) || null; }
+
+async function otworzStudio(){
+  setStudioEkran(studioEkran);
+  await wczytajSklad();
+  if(studioEkran==='grafik') await renderStudioGrafik(); else renderTrenerzy();
+}
+function setStudioEkran(e){
+  studioEkran=e;
+  document.getElementById('st-grafik').classList.toggle('on', e==='grafik');
+  document.getElementById('st-trenerzy').classList.toggle('on', e==='trenerzy');
+  document.getElementById('studio-grafik').style.display   = e==='grafik' ? 'block':'none';
+  document.getElementById('studio-trenerzy').style.display = e==='trenerzy' ? 'block':'none';
+  if(studioSklad!==null){ if(e==='grafik') renderStudioGrafik(); else renderTrenerzy(); }
+}
+
+async function wczytajSklad(){
+  const {data, error} = await sb.rpc('sklad_studia');
+  if(error){ studioSklad=[]; console.error(error); return; }
+  studioSklad = data || [];
+}
+
+/* ---------- ZAKŁADKA: TRENERZY ---------- */
+function renderTrenerzy(){
+  const el=document.getElementById('studio-trenerzy');
+  if(!mamStudio()){
+    el.innerHTML =
+      '<div class="sek"><div class="sek-t">Nie masz jeszcze studia</div>'+
+      '<p class="sek-info" style="padding:2px 0 12px;">Studio to wspólny grafik dla Ciebie i innych trenerów '+
+        'pracujących w tym samym miejscu. Każdy prowadzi swoje wizyty u siebie, a tutaj widzicie tylko '+
+        '<b>zajęte godziny — bez nazwisk</b>.</p>'+
+      '<button class="btn" onclick="zalozStudio()">Załóż studio</button>'+
+      '<div style="height:12px"></div>'+
+      '<div class="sek-t">Albo dołącz do istniejącego</div>'+
+      '<p class="sek-info" style="padding:2px 0 10px;">Jeśli ktoś założył studio, poproś o kod i wpisz go tutaj.</p>'+
+      '<button class="btn btn-ghost" onclick="dolaczDoStudia()">Mam kod — dołącz</button></div>';
+    return;
+  }
+
+  const ja=mojWpis(), wl=jestemWlascicielemStudia();
+  const nazwaStudia = studioSklad[0].studio || 'Studio';
+  let h='';
+
+  if(wl && studioSklad[0].kod){
+    h+='<div class="sek"><div class="sek-t">Kod do dołączenia</div>'+
+       '<p class="sek-info" style="padding:2px 0 10px;">Podaj go trenerowi. Zakłada u siebie konto tak samo jak Ty, '+
+         'a potem wpisuje ten kod w zakładce Studio.</p>'+
+       '<div class="kod-box"><span id="kod-txt">'+esc(studioSklad[0].kod)+'</span>'+
+       '<button class="btn btn-ghost btn-sm" onclick="kopiujKod()">Kopiuj</button></div></div>';
+  }
+
+  h+='<div class="sek"><div class="sek-t">'+esc(nazwaStudia)+
+     ' <span class="sek-lic">'+studioSklad.length+'</span></div>';
+  studioSklad.forEach(m=>{
+    const k=KOLORY_TRENEROW[m.kolor]||KOLORY_TRENEROW.fiolet;
+    const mozna = wl && m.rola!=='wlasciciel';
+    h+='<div class="wp"><div class="wp-n" style="display:flex;align-items:center;gap:9px;">'+
+       '<i class="tr-kropka" style="background:'+k.ob+'"></i>'+
+       '<span>'+esc(m.nazwa)+(m.ja?' <span class="tr-ty">to Ty</span>':'')+'</span></div>'+
+       (mozna
+         ? '<button class="btn btn-ghost btn-sm" onclick="usunTrenera(\'' + m.member_id + '\',\'' + esc(m.nazwa).replace(/'/g,"\\'") + '\')">Usuń</button>'
+         : '')+
+       '</div>';
+  });
+  h+='</div>';
+
+  if(!wl){
+    h+='<div class="sek-info">Studiem zarządza właściciel. Ty prowadzisz swój kalendarz i klientów '+
+       'po swojemu — nikt inny ich nie widzi. Jeśli chcesz wyjść ze studia, poproś właściciela.</div>';
+  } else {
+    h+='<div class="sek-info">Tylko Ty dodajesz i usuwasz trenerów. '+
+       'Usunięcie trenera zabiera mu dostęp do wspólnego grafiku — jego wizyty i klienci zostają u niego.</div>';
+  }
+  el.innerHTML=h;
+}
+
+async function zalozStudio(){
+  const r = await ask({
+    title:'Załóż studio',
+    html:'Wspólny grafik dla Ciebie i trenerów, z którymi dzielisz lokal.',
+    fields:[{name:'nazwa', label:'Nazwa studia', value:'Move U'},
+            {name:'ja',    label:'Jak masz się nazywać w grafiku', value:'Ja'}],
+    ok:'Załóż', cancel:'Anuluj'
+  });
+  if(!r) return;
+  const {data, error} = await sb.rpc('zaloz_studio', {p_nazwa:r.nazwa, p_moja_nazwa:r.ja});
+  if(error){ toast('Nie wyszło: '+error.message); return; }
+  if(!data || !data.ok){ toast(data && data.blad ? data.blad : 'Nie wyszło'); return; }
+  await wczytajSklad(); renderTrenerzy();
+  toast('Studio założone — kod: '+data.kod);
+}
+
+async function dolaczDoStudia(){
+  const r = await ask({
+    title:'Dołącz do studia',
+    html:'Wpisz kod, który dostałeś od właściciela studia.',
+    fields:[{name:'kod',   label:'Kod', value:''},
+            {name:'nazwa', label:'Jak masz się nazywać w grafiku', value:''}],
+    ok:'Dołącz', cancel:'Anuluj'
+  });
+  if(!r) return;
+  const {data, error} = await sb.rpc('dolacz_do_studia', {p_kod:r.kod, p_nazwa:r.nazwa});
+  if(error){ toast('Nie wyszło: '+error.message); return; }
+  if(!data || !data.ok){ toast(data && data.blad ? data.blad : 'Nie wyszło'); return; }
+  await wczytajSklad(); renderTrenerzy();
+  toast('Dołączono do: '+data.studio);
+}
+
+async function usunTrenera(id, nazwa){
+  const ok = await ask({
+    title:'Usunąć trenera?',
+    html:'<b>'+esc(nazwa)+'</b> zniknie ze wspólnego grafiku.<br><br>'+
+         'Jego wizyty, klienci i rozliczenia <b>zostają u niego</b> — nic mu nie ginie. '+
+         'Możesz go później dodać z powrotem tym samym kodem.',
+    ok:'Usuń ze studia', danger:true
+  });
+  if(!ok) return;
+  const {error} = await sb.from('studio_members').delete().eq('member', id);
+  if(error){ toast('Nie udało się: '+error.message); return; }
+  await wczytajSklad(); renderTrenerzy();
+  toast(nazwa+' — usunięty ze studia');
+}
+
+function kopiujKod(){
+  const t=document.getElementById('kod-txt');
+  if(!t) return;
+  try{ navigator.clipboard.writeText(t.textContent).then(()=>toast('Kod skopiowany'),
+       ()=>toast('Skopiuj ręcznie: '+t.textContent)); }
+  catch(e){ toast('Skopiuj ręcznie: '+t.textContent); }
+}
+
+/* ---------- ZAKŁADKA: GRAFIK STUDIA ---------- */
+const SG_OD=6, SG_DO=21, SG_PX=50;
+
+function blokStudia(b){
+  const k = b.ja && b.gdzie==='gabinet'
+          ? GABINET
+          : (KOLORY_TRENEROW[b.kolor] || KOLORY_TRENEROW.fiolet);
+  return k;
+}
+function sgWidoczny(b){
+  return studioKto==='wszyscy' || studioKto===b.czyje;
+}
+
+async function renderStudioGrafik(){
+  const el=document.getElementById('studio-grafik');
+  if(!mamStudio()){
+    el.innerHTML='<div class="sek"><div class="sek-t">Brak studia</div>'+
+      '<p class="sek-info" style="padding:2px 0 12px;">Wejdź w zakładkę <b>Trenerzy</b> i załóż studio '+
+      'albo dołącz do istniejącego kodem.</p>'+
+      '<button class="btn" onclick="setStudioEkran(\'trenerzy\')">Przejdź do Trenerzy</button></div>';
+    return;
+  }
+
+  const od = studioWidok==='dzien' ? ymd(cursor) : ymd(mondayOf(cursor));
+  const doo= studioWidok==='dzien' ? ymd(cursor) : ymd(addDays(mondayOf(cursor),6));
+
+  if(!studioLadowanie){
+    studioLadowanie=true;
+    const {data, error} = await sb.rpc('grafik_studia', {p_od:od, p_do:doo});
+    studioLadowanie=false;
+    if(error){ el.innerHTML='<div class="sek"><div class="sek-pusto">Nie udało się wczytać grafiku: '+
+        esc(error.message)+'</div></div>'; return; }
+    studioBloki = (data||[]).map(b=>({...b, godzina:String(b.godzina||'').slice(0,5)}));
+  }
+
+  let h='';
+  /* pasek: osoby + widok */
+  h+='<div class="filtr-studio">';
+  h+='<button class="chip'+(studioKto==='wszyscy'?' on':'')+'" onclick="sgKto(\'wszyscy\')">Wszyscy</button>';
+  studioSklad.forEach(m=>{
+    const k=KOLORY_TRENEROW[m.kolor]||KOLORY_TRENEROW.fiolet;
+    h+='<button class="chip'+(studioKto===m.member_id?' on':'')+'" onclick="sgKto(\''+m.member_id+'\')">'+
+       '<i style="background:'+k.ob+'"></i>'+esc(m.nazwa)+(m.ja?' (Ty)':'')+'</button>';
+  });
+  h+='</div>';
+
+  h+='<div class="bar"><div class="seg">'+
+     '<button class="'+(studioWidok==='dzien'?'on':'')+'" onclick="sgWidok(\'dzien\')">Dzień</button>'+
+     '<button class="'+(studioWidok==='tydzien'?'on':'')+'" onclick="sgWidok(\'tydzien\')">Tydzień</button>'+
+     '</div><div class="spacer"></div>'+
+     '<button class="btn btn-ghost btn-sm" onclick="sgPrzesun(-1)">‹</button>'+
+     '<button class="btn btn-ghost btn-sm" onclick="sgDzis()">Dziś</button>'+
+     '<button class="btn btn-ghost btn-sm" onclick="sgPrzesun(1)">›</button></div>';
+
+  h += studioWidok==='dzien' ? sgPlanszaDzien() : sgPlanszaTydzien();
+
+  h+='<div class="legenda" style="padding:0 2px;">'+
+     '<span><i style="background:'+GABINET.ob+'"></i>Ty — gabinet</span>';
+  studioSklad.forEach(m=>{
+    const k=KOLORY_TRENEROW[m.kolor]||KOLORY_TRENEROW.fiolet;
+    h+='<span><i style="background:'+k.ob+'"></i>'+esc(m.nazwa)+(m.ja?' — sala':'')+'</span>';
+  });
+  h+='</div>';
+  h+='<div class="sek-info">Bez nazwisk. Widać tylko, kto jest zajęty i w którym pomieszczeniu. '+
+     'Odwołane i przeniesione wizyty tu nie wchodzą.</div>';
+
+  el.innerHTML=h;
+}
+
+function sgUklad(lista){
+  const s=[...lista].sort((a,b)=>a.godzina.localeCompare(b.godzina));
+  const mn = t => +t.slice(0,2)*60 + +t.slice(3,5);
+  const grupy=[]; let g=null;
+  s.forEach(b=>{
+    if(!g){ g=[b]; grupy.push(g); return; }
+    const koniec=Math.max(...g.map(x=>mn(x.godzina)+(x.minuty||60)));
+    if(mn(b.godzina)<koniec) g.push(b); else { g=[b]; grupy.push(g); }
+  });
+  const out=[];
+  grupy.forEach(gr=>gr.forEach((b,i)=>out.push({b, kol:i, ile:gr.length})));
+  return out;
+}
+
+function sgPlanszaDzien(){
+  const ds=ymd(cursor);
+  const dzis = ds===todayYmd();
+  const lista = studioBloki.filter(b=>b.dzien===ds && sgWidoczny(b));
+  let h='<div class="sg-naglowek">'+DOWPELNE[dowIdx(ds)]+' – '+parseYmd(ds).getDate()+' '+
+        MONTHS[parseYmd(ds).getMonth()].slice(0,3)+(dzis?' · dziś':'')+'</div>';
+  h+='<div class="sg-plansza"><div class="sg-os">';
+  for(let g=SG_OD; g<=SG_DO; g++)
+    h+='<div class="sg-linia" style="height:'+SG_PX+'px"><span>'+String(g).padStart(2,'0')+':00</span></div>';
+  h+='<div class="sg-pole">';
+  if(!lista.length) h+='<div class="sg-pusto">Nikt nic nie ma w tym dniu</div>';
+  h += sgUklad(lista).map(({b,kol,ile})=>{
+    const mn=+b.godzina.slice(0,2)*60 + +b.godzina.slice(3,5);
+    const top=(mn-SG_OD*60)/60*SG_PX;
+    const wys=Math.max(24,(b.minuty||60)/60*SG_PX-3);
+    const szer=100/ile, lewo=kol*szer;
+    const k=blokStudia(b);
+    const gdzie = b.gdzie==='gabinet' ? 'gabinet' : 'sala';
+    return '<div class="sg-blok" style="top:'+top+'px;height:'+wys+'px;left:'+lewo+'%;'+
+      'width:calc('+szer+'% - 3px);background:'+k.bg+';border-left-color:'+k.ob+';color:'+k.tx+'">'+
+      '<div class="n">'+esc(b.kto)+(b.ja?' · Ty':'')+'</div>'+
+      (wys>34?'<div class="t">'+b.godzina+' · '+gdzie+'</div>':'')+'</div>';
+  }).join('');
+  h+='</div></div></div>';
+  return h;
+}
+
+function sgPlanszaTydzien(){
+  const pon=mondayOf(cursor), WPX=26, n=SG_DO-SG_OD+1;
+  let h='<div class="sg-naglowek">'+pon.getDate()+' '+MONTHS[pon.getMonth()].slice(0,3)+
+        ' – '+addDays(pon,6).getDate()+' '+MONTHS[addDays(pon,6).getMonth()].slice(0,3)+'</div>';
+  h+='<div class="sg-tyd-owij"><div class="sg-tyd">';
+  h+='<div></div>';
+  for(let i=0;i<7;i++){
+    const d=addDays(pon,i), ds=ymd(d);
+    h+='<div class="sg-tyd-nag'+(ds===todayYmd()?' dzis':'')+'">'+DOW1[i]+'<b>'+d.getDate()+'</b></div>';
+  }
+  h+='<div style="height:'+(n*WPX)+'px">'+
+     Array.from({length:n},(_,i)=>'<div class="sg-tyd-godz" style="height:'+WPX+'px">'+
+       String(SG_OD+i).padStart(2,'0')+'</div>').join('')+'</div>';
+  for(let i=0;i<7;i++){
+    const ds=ymd(addDays(pon,i));
+    const lista=studioBloki.filter(b=>b.dzien===ds && sgWidoczny(b));
+    const siatka='<div class="sg-tyd-siatka">'+
+      Array.from({length:n},()=>'<i style="height:'+WPX+'px"></i>').join('')+'</div>';
+    const bloki=sgUklad(lista).map(({b,kol,ile})=>{
+      const mn=+b.godzina.slice(0,2)*60 + +b.godzina.slice(3,5);
+      const top=(mn-SG_OD*60)/60*WPX;
+      const wys=Math.max(9,(b.minuty||60)/60*WPX-2);
+      const szer=100/ile, lewo=kol*szer;
+      const k=blokStudia(b);
+      return '<div class="sg-tyd-blok" title="'+esc(b.kto)+' · '+b.godzina+' · '+
+        (b.gdzie==='gabinet'?'gabinet':'sala')+'" style="top:'+top+'px;height:'+wys+'px;'+
+        'left:calc('+lewo+'% + 2px);width:calc('+szer+'% - 4px);background:'+k.bg+
+        ';border-left-color:'+k.ob+'"></div>';
+    }).join('');
+    h+='<div class="sg-tyd-kol" style="height:'+(n*WPX)+'px">'+siatka+bloki+'</div>';
+  }
+  h+='</div></div>';
+  return h;
+}
+
+function sgKto(k){ studioKto=k; renderStudioGrafik(); }
+function sgWidok(w){ studioWidok=w; studioBloki=[]; renderStudioGrafik(); }
+function sgPrzesun(n){
+  cursor = addDays(cursor, studioWidok==='dzien' ? n : n*7);
+  studioBloki=[]; renderStudioGrafik();
+}
+function sgDzis(){ cursor=new Date(); studioBloki=[]; renderStudioGrafik(); }
+
 /* ---------- skok z Płatności prosto do wizyty w kalendarzu ---------- */
 function skoczDoWizyty(id, ds){
   setSekcja('kal');
@@ -2467,7 +2953,7 @@ let sekcja='kal';
 function setSekcja(k){
   sekcja=k;
   odblokujJesliTrzeba();
-  ['kal','plat','kli','stat'].forEach(x=>{
+  ['kal','plat','kli','stat','studio'].forEach(x=>{
     document.getElementById('page-'+x).style.display = (x===k)?'block':'none';
     document.getElementById('s-'+x).classList.toggle('on', x===k);
   });
@@ -2477,6 +2963,7 @@ function setSekcja(k){
   if(k==='plat'){ rebuildPkt(); renderPlatnosci(); }
   if(k==='kli'){  rebuildPkt(); renderKlienci(); }
   if(k==='stat'){ rebuildPkt(); renderStat(); }
+  if(k==='studio'){ otworzStudio(); }
   window.scrollTo(0,0);
 }
 
@@ -3370,7 +3857,7 @@ function startKalendarz(){
   setView(view);
   let sek=null;
   try{ sek=localStorage.getItem('moveu-cal-sekcja'); }catch(e){}
-  setSekcja(['kal','plat','kli','stat'].includes(sek)?sek:'kal');
+  setSekcja(['kal','plat','kli','stat','studio'].includes(sek)?sek:'kal');
   setTimeout(checkPkt,600);
   setTimeout(sprawdzKopie,900);
 }
@@ -3379,17 +3866,35 @@ function startKalendarz(){
    START — sprawdzamy, czy ktoś jest zalogowany
    ============================================================ */
 (async function start(){
+  /* Wejście z LINKU „ustaw nowe hasło" — Supabase wkleja token w adres.
+     Wtedy nie wpuszczamy do apki, tylko prosimy o nowe hasło. */
+  const zLinku = WEJSCIE_Z_LINKU;
+
+  sb.auth.onAuthStateChange((ev)=>{
+    if(ev==='SIGNED_OUT'){ location.reload(); return; }
+    if(ev==='PASSWORD_RECOVERY'){
+      document.getElementById('login').style.display='grid';
+      resetKrok('link');
+    }
+  });
+
   try{
     const {data:{session}} = await sb.auth.getSession();
-    if(session) await wejdzDoApki();
-    else document.getElementById('login').style.display='grid';
+    if(zLinku){
+      document.getElementById('login').style.display='grid';
+      resetKrok('link');
+    } else if(session){
+      await wejdzDoApki();
+    } else {
+      document.getElementById('login').style.display='grid';
+    }
   }catch(e){
     console.error(e);
     document.getElementById('login').style.display='grid';
-    document.getElementById('lg-err').textContent='Brak połączenia z bazą. Sprawdź internet.';
+    /* nawet przy błędzie sieci ekran z linku ma się pokazać */
+    if(zLinku){ resetKrok('link'); }
+    else document.getElementById('lg-err').textContent='Brak połączenia z bazą. Sprawdź internet.';
   }
-  /* reakcja na wylogowanie z innej karty */
-  sb.auth.onAuthStateChange((ev)=>{ if(ev==='SIGNED_OUT') location.reload(); });
 })();
 </script>
 </body>
