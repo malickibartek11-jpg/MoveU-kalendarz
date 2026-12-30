@@ -1233,6 +1233,11 @@ async function noweHasloZLinku(){
 }
 
 async function wejdzDoApki(){
+  /* czy na ten adres czeka zaproszenie do studia — jeśli tak, wciągamy */
+  try{
+    const {data} = await sb.rpc('dolacz_po_zaproszeniu');
+    if(data && data.ok) setTimeout(()=>toast('Dołączono do studia: '+(data.studio||'')), 900);
+  }catch(e){}
   const {data:{user}} = await sb.auth.getUser();
   uzytkownik=user;
   document.getElementById('login').style.display='none';
@@ -2185,7 +2190,7 @@ const KOLORY_TRENEROW = {
 };
 const GABINET = {bg:'#E8F0F7', ob:'#2F6FA8', tx:'#1E4D75'};
 
-let studioSklad=null, studioBloki=[], studioEkran='grafik',
+let studioSklad=null, studioZaproszenia=[], studioBloki=[], studioEkran='grafik',
     studioKto='wszyscy', studioWidok='dzien', studioLadowanie=false;
 
 function mamStudio(){ return !!(studioSklad && studioSklad.length); }
@@ -2208,8 +2213,13 @@ function setStudioEkran(e){
 
 async function wczytajSklad(){
   const {data, error} = await sb.rpc('sklad_studia');
-  if(error){ studioSklad=[]; console.error(error); return; }
+  if(error){ studioSklad=[]; studioZaproszenia=[]; console.error(error); return; }
   studioSklad = data || [];
+  studioZaproszenia = [];
+  if(jestemWlascicielemStudia()){
+    const z = await sb.rpc('lista_zaproszen');
+    if(!z.error) studioZaproszenia = z.data || [];
+  }
 }
 
 /* ---------- ZAKŁADKA: TRENERZY ---------- */
@@ -2233,12 +2243,32 @@ function renderTrenerzy(){
   const nazwaStudia = studioSklad[0].studio || 'Studio';
   let h='';
 
-  if(wl && studioSklad[0].kod){
-    h+='<div class="sek"><div class="sek-t">Kod do dołączenia</div>'+
-       '<p class="sek-info" style="padding:2px 0 10px;">Podaj go trenerowi. Zakłada u siebie konto tak samo jak Ty, '+
-         'a potem wpisuje ten kod w zakładce Studio.</p>'+
-       '<div class="kod-box"><span id="kod-txt">'+esc(studioSklad[0].kod)+'</span>'+
-       '<button class="btn btn-ghost btn-sm" onclick="kopiujKod()">Kopiuj</button></div></div>';
+  if(wl){
+    h+='<div class="sek"><div class="sek-t">Dodaj trenera</div>'+
+       '<p class="sek-info" style="padding:2px 0 11px;">Wpisz jego adres e-mail. Dostanie link, '+
+         'ustawi sobie hasło i wejdzie prosto do Waszego studia — nic nie musi przepisywać.</p>'+
+       '<button class="btn" onclick="dodajTrenera()">+ Dodaj trenera</button></div>';
+
+    if(studioZaproszenia.length){
+      h+='<div class="sek"><div class="sek-t">Zaproszeni — czekają na pierwsze logowanie '+
+         '<span class="sek-lic">'+studioZaproszenia.length+'</span></div>';
+      studioZaproszenia.forEach(z=>{
+        h+='<div class="wp"><div class="wp-n">'+esc(z.nazwa)+
+           '<div class="wp-s">'+esc(z.email)+'</div></div>'+
+           '<button class="btn btn-ghost btn-sm" onclick="odwolajZaproszenie(\''+
+             esc(z.email).replace(/'/g,"\\'")+'\')">Odwołaj</button></div>';
+      });
+      h+='<div class="sek-info" style="padding:9px 0 0;">Zaproszenie traci ważność po 14 dniach. '+
+         'Jak mail nie doszedł, odwołaj i dodaj jeszcze raz.</div></div>';
+    }
+
+    if(studioSklad[0].kod){
+      h+='<div class="sek"><div class="sek-t">Kod zapasowy</div>'+
+         '<p class="sek-info" style="padding:2px 0 10px;">Gdyby mail nie dotarł: trener zakłada konto sam, '+
+           'a potem wpisuje ten kod w Studio → Trenerzy.</p>'+
+         '<div class="kod-box"><span id="kod-txt">'+esc(studioSklad[0].kod)+'</span>'+
+         '<button class="btn btn-ghost btn-sm" onclick="kopiujKod()">Kopiuj</button></div></div>';
+    }
   }
 
   h+='<div class="sek"><div class="sek-t">'+esc(nazwaStudia)+
@@ -2296,6 +2326,58 @@ async function dolaczDoStudia(){
   if(!data || !data.ok){ toast(data && data.blad ? data.blad : 'Nie wyszło'); return; }
   await wczytajSklad(); renderTrenerzy();
   toast('Dołączono do: '+data.studio);
+}
+
+async function dodajTrenera(){
+  const r = await ask({
+    title:'Dodaj trenera',
+    html:'Wpisz adres e-mail. Wyślę na niego link — trener kliknie, ustawi własne hasło '+
+         'i od razu trafi do Waszego studia.',
+    fields:[{name:'mail',  label:'E-mail trenera', value:''},
+            {name:'nazwa', label:'Jak ma się nazywać w grafiku', value:''}],
+    ok:'Wyślij zaproszenie', cancel:'Anuluj'
+  });
+  if(!r) return;
+  const mail=String(r.mail||'').trim();
+  if(!mail.includes('@')){ toast('Podaj poprawny adres e-mail'); return; }
+
+  /* 1. zapisujemy zaproszenie */
+  const {data, error} = await sb.rpc('zapros_trenera',
+        {p_email:mail, p_nazwa:String(r.nazwa||'').trim()});
+  if(error){ toast('Nie wyszło: '+error.message); return; }
+  if(!data || !data.ok){ toast(data && data.blad ? data.blad : 'Nie wyszło'); return; }
+
+  if(data.od_razu){
+    await wczytajSklad(); renderTrenerzy();
+    toast('Ta osoba ma już konto — dodana do studia');
+    return;
+  }
+
+  /* 2. wysyłamy jej link do założenia konta */
+  const {error:e2} = await sb.auth.signInWithOtp({
+    email: mail,
+    options:{ shouldCreateUser:true, emailRedirectTo: location.href.split('#')[0] }
+  });
+  await wczytajSklad(); renderTrenerzy();
+  if(e2){
+    await ask({title:'Zaproszenie zapisane, ale mail nie poszedł',
+      html:'Powód: '+esc(e2.message)+'<br><br>Nic nie przepadło — przekaż jej '+
+           '<b>kod zapasowy</b> z dołu ekranu. Zakłada konto sama i wpisuje kod.',
+      ok:'Rozumiem'});
+  } else {
+    toast('Wysłałem zaproszenie na '+mail);
+  }
+}
+
+async function odwolajZaproszenie(mail){
+  const ok = await ask({title:'Odwołać zaproszenie?',
+    html:'<b>'+esc(mail)+'</b><br><br>Link, który wysłałem, przestanie wciągać do studia.',
+    ok:'Odwołaj', danger:true});
+  if(!ok) return;
+  const {error} = await sb.rpc('anuluj_zaproszenie', {p_email:mail});
+  if(error){ toast('Nie udało się: '+error.message); return; }
+  await wczytajSklad(); renderTrenerzy();
+  toast('Zaproszenie odwołane');
 }
 
 async function usunTrenera(id, nazwa){
